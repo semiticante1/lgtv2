@@ -11,6 +11,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "wake_on_lan": "^1.0.0",
     "ws": "^8.21.0"
   }
 }
