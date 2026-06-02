@@ -1,13 +1,15 @@
 const WebSocket = require('ws');
 
-const ws = new WebSocket('wss://192.168.10.65:3001', {
+let clientKey = null;
+
+const ws = new WebSocket('wss://192.168.89.65:3001', {
   rejectUnauthorized: false
 });
 
 ws.on('open', () => {
   console.log('CONNECTED');
 
-  const msg = {
+  ws.send(JSON.stringify({
     type: "register",
     id: "register_0",
     payload: {
@@ -24,32 +26,48 @@ ws.on('open', () => {
           "CONTROL_POWER",
           "CONTROL_AUDIO",
           "LAUNCH",
-          "LAUNCH_WEBAPP",
-          "READ_INSTALLED_APPS"
+          "LAUNCH_WEBAPP"
         ]
       }
     }
-  };
+  }));
 
-  console.log('SENDING REGISTER');
-  ws.send(JSON.stringify(msg));
+  console.log('REGISTER SENT');
 });
 
 ws.on('message', (data) => {
-  console.log('RESPONSE:');
-  console.log(data.toString());
+  console.log('TV RESPONSE:', data.toString());
 
   try {
     const msg = JSON.parse(data.toString());
 
-    // ako TV ikad pošalje client-key
-    if (msg.payload && msg.payload['client-key']) {
-      console.log('🔥 GOT CLIENT KEY:');
-      console.log(msg.payload['client-key']);
+    if (msg?.payload?.['client-key']) {
+      clientKey = msg.payload['client-key'];
+
+      console.log('🔥 CLIENT KEY:', clientKey);
+
+      turnOffTv();
     }
 
-  } catch (e) {}
+  } catch (e) {
+    console.error(e);
+  }
 });
+
+function turnOffTv() {
+  if (!clientKey) {
+    console.log('⏳ Waiting for clientKey...');
+    return;
+  }
+
+  ws.send(JSON.stringify({
+    type: "request",
+    id: "poweroff_1",
+    uri: "ssap://system/turnOff"
+  }));
+
+  console.log('🛑 Power off sent');
+}
 
 ws.on('close', (c, r) => {
   console.log('CLOSED', c, r.toString());

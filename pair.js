@@ -76,3 +76,5 @@ ws.on('close', (c, r) => {
 });
 
 ws.on('error', console.error);
+
+//neki dodaatni kod here, npr. funkcija za gašenje TV-a nakon 10 sekundi
